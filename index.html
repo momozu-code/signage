@@ -36,7 +36,30 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
 .brand{font-weight:800;letter-spacing:-.01em;font-size:16px}.brand span{color:var(--accent)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{background:transparent;border-color:transparent;color:var(--muted);font-weight:600}
+nav button{background:transparent;border-color:transparent;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:7px}
+nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.crumb{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;padding-left:10px;border-left:1px solid var(--line)}
+.crumb b{color:var(--text);font-weight:600}
+.gsearch{position:relative;display:flex;align-items:center}
+.gsearch input{width:230px;padding-right:56px}
+.gsearch input:not(:placeholder-shown)~kbd{display:none}
+@media (max-width:1500px){.crumb{display:none}}
+@media (max-width:1300px){#who{display:none}.gsearch input{width:190px}}
+.gsearch kbd{position:absolute;right:8px;font:11px ui-monospace,Menlo,monospace;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px;pointer-events:none}
+.gres{position:absolute;right:0;top:calc(100% + 6px);width:min(460px,94vw);max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.55);padding:6px;z-index:60}
+.gres h4{margin:8px 9px 4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.gres button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:7px 9px;white-space:normal}
+.gres button.on,.gres button:hover{background:var(--panel2)}
+.gres .ic{width:22px;text-align:center;flex-shrink:0}
+.gres .t{flex:1;min-width:0}.gres .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gres small{color:var(--muted);font-size:11px}
+.gres .none{padding:14px;color:var(--muted);text-align:center}
+.flash{animation:flash 2.4s ease}
+@keyframes flash{0%,45%{box-shadow:0 0 0 2px var(--accent),0 0 24px rgba(255,138,61,.35)}100%{box-shadow:0 0 0 2px transparent}}
+.lblrow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.lblrow label{margin:0}
+.linkbtn{background:none;border:0;padding:0 0 4px;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer}
+.linkbtn:hover{text-decoration:underline}
 nav button.on{background:var(--panel2);border-color:var(--line);color:var(--text)}
 header select{width:auto;min-width:150px}
 .role{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
@@ -192,6 +215,22 @@ header select{width:auto;min-width:150px}
   .adds{grid-template-columns:repeat(4,1fr)}
   .split{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}
 }
+@media (max-width:760px){
+  header{gap:8px;padding:8px 10px}
+  .crumb,#who,#saveStatus,.gsearch kbd{display:none}
+  .gsearch{order:10;flex:1 1 100%}.gsearch input{width:100%;padding-right:10px}
+  header select{min-width:0;max-width:46vw}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);flex-wrap:nowrap;justify-content:space-around;gap:0;padding:5px 2px calc(5px + env(safe-area-inset-bottom))}
+  nav button{flex:1;flex-direction:column;gap:3px;font-size:10px;padding:5px 2px;border-radius:8px}
+  nav svg{width:21px;height:21px}
+  body{padding-bottom:70px}
+  #folderList,#plList{display:flex;overflow-x:auto;gap:6px;padding-bottom:6px;scrollbar-width:none}
+  #folderList .item-row,#plList .item-row{width:auto;flex:0 0 auto;border:1px solid var(--line);margin:0}
+  .side h3,#folderNote{display:none}
+  .side{padding:10px}
+  .split{min-height:0;grid-template-rows:auto 1fr;align-content:start}
+  .pane{padding:14px 12px 30px}
+}
 @media (max-width:640px){
   .nform{grid-template-columns:1fr}.nrow{grid-template-columns:56px 1fr}.nrow .th{width:56px;height:56px}.nrow .acts{grid-column:1/-1;flex-direction:row}
   .grid2,.grid3,.grid5,.scr,.urow{grid-template-columns:1fr}.scr .top{flex-wrap:wrap}
@@ -202,15 +241,17 @@ header select{width:auto;min-width:150px}
 <body>
 <header>
   <div class="brand">Signage<span>.</span></div>
+  <div id="crumb" class="crumb"></div>
   <nav id="nav">
-    <button data-view="layouts" data-admin>Layouts</button>
-    <button data-view="content">Content</button>
-    <button data-view="playlists">Playlists</button>
-    <button data-view="news">News</button>
-    <button data-view="screens">Screens</button>
-    <button data-view="users" data-admin>Users</button>
+    <button data-view="layouts" data-admin><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15h18M15 3v12"/></svg><span>Layouts</span></button>
+    <button data-view="content"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Content</span></button>
+    <button data-view="playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 14.5l4 3-4 3z"/></svg><span>Playlists</span></button>
+    <button data-view="news"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M7 16h7"/></svg><span>News</span></button>
+    <button data-view="screens"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Screens</span></button>
+    <button data-view="users" data-admin><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.6c1.8.7 3 2.5 3.5 5.4"/></svg><span>Users</span></button>
   </nav>
   <div class="grow"></div>
+  <div class="gsearch"><input id="gq" type="search" placeholder="Search everything…" autocomplete="off" aria-label="Search"><kbd id="gkbd">Ctrl K</kbd><div id="gres" class="gres" hidden></div></div>
   <select id="siteSel" aria-label="Site"></select>
   <span id="saveStatus" class="muted"></span>
   <span id="who" class="role"></span>
@@ -221,7 +262,7 @@ header select{width:auto;min-width:150px}
 <!-- LAYOUTS (admin) -->
 <section id="v-layouts" class="view">
   <div id="layoutsList" class="pane">
-    <div class="vhead"><div><h2>Layouts</h2><div class="muted">Screen designs. Media and ticker zones get their content from playlists.</div></div></div>
+    <div class="vhead"><div><h2>Layouts</h2><div class="muted">Screen designs. Media and ticker zones get their content from playlists.</div></div><div class="grow"></div><button id="newLayoutNow" class="primary">＋ New layout</button></div>
     <h3>New layout from a template</h3>
     <div class="tpls" id="tpls"></div>
     <h3>Your layouts</h3>
@@ -298,7 +339,7 @@ header select{width:auto;min-width:150px}
 <!-- NEWS -->
 <section id="v-news" class="view">
   <div class="pane">
-    <div class="vhead"><div><h2>News</h2><div class="muted">Post announcements here. Ticker zones set to <b>News feed</b> show the newest posts tagged for each screen's site.</div></div><div class="grow"></div><button id="newsPreview">▶ Preview ticker</button></div>
+    <div class="vhead"><div><h2>News</h2><div class="muted">Post announcements here. Ticker zones set to <b>News feed</b> show the newest posts tagged for each screen's site.</div></div><div class="grow"></div><button id="newsPreview">▶ Preview ticker</button><button id="newPostNow" class="primary">＋ New post</button></div>
     <div class="card">
       <h3 id="nfTitle">New post</h3>
       <form id="newsForm" class="nform">
@@ -322,7 +363,7 @@ header select{width:auto;min-width:150px}
 <!-- SCREENS -->
 <section id="v-screens" class="view">
   <div class="pane">
-    <div class="vhead"><div><h2>Screens</h2><div class="muted">Every TV, grouped by site. Choose its layout and the playlist for each zone.</div></div><div class="grow"></div><button id="refreshScreens">↻ Refresh</button></div>
+    <div class="vhead"><div><h2>Screens</h2><div class="muted">Every TV, grouped by site. Choose its layout and the playlist for each zone.</div></div><div class="grow"></div><button id="refreshScreens">↻ Refresh</button><button id="pairNow" class="primary">＋ Pair screen</button></div>
     <details class="card" id="pairBox"><summary>＋ Pair a new screen</summary>
       <form id="pairForm" class="grid2">
         <div><label>Code shown on the TV</label><input id="pCode" inputmode="numeric" maxlength="8" placeholder="8 digits" required></div>
@@ -345,7 +386,7 @@ header select{width:auto;min-width:150px}
 <!-- USERS (admin) -->
 <section id="v-users" class="view">
   <div class="pane">
-    <div class="vhead"><div><h2>Users</h2><div class="muted"><b>Admins</b> see everything and design layouts. <b>Content managers</b> only see their assigned sites: they upload content, build playlists and set up screens there.</div></div></div>
+    <div class="vhead"><div><h2>Users</h2><div class="muted"><b>Admins</b> see everything and design layouts. <b>Content managers</b> only see their assigned sites: they upload content, build playlists and set up screens there.</div></div><div class="grow"></div><button id="addUserNow" class="primary">＋ Add user</button></div>
     <details class="card" id="addUserBox"><summary>＋ Add a user</summary>
       <form id="userForm" class="grid2">
         <div><label>Email</label><input id="uEmail" type="email" required></div>
@@ -503,15 +544,19 @@ function renderSiteSel() {
   curSite = $('#siteSel').value || 'all';
   $('#siteSel').hidden = !opts.length;
 }
-$('#siteSel').onchange = e => { curSite = e.target.value; store('signage.site', curSite); renderView(); };
+$('#siteSel').onchange = e => { curSite = e.target.value; store('signage.site', curSite); renderView(); };  // also refreshes the trail
 
 /* ================= navigation ================= */
 let view = 'content';
+const VIEW_LABEL = { layouts: 'Layouts', content: 'Content', playlists: 'Playlists', news: 'News', screens: 'Screens', users: 'Users' };
 function show(v) {
+  if (!VIEW_LABEL[v]) v = 'content';
   if (!isAdmin && (v === 'layouts' || v === 'users')) v = 'content';
+  if (v !== 'layouts') { editId = null; selId = null; }
   view = v; store('signage.view', v);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  closeSearch();
   renderView();
 }
 function renderView() {
@@ -521,8 +566,135 @@ function renderView() {
   if (view === 'screens') renderScreens();
   if (view === 'news') renderNews();
   if (view === 'users') renderUsers();
+  syncRoute();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+
+// The address bar follows the page (#screens, #layout-<id>, #playlist-<id>), so Back/Forward and refresh work.
+function currentRoute() {
+  if (view === 'layouts' && editId) return 'layout-' + editId;
+  if (view === 'playlists' && curPl) return 'playlist-' + curPl;
+  return view;
+}
+function syncRoute() {
+  const r = currentRoute();
+  if (location.hash.slice(1) !== r) {
+    const sameView = location.hash.slice(1).split('-')[0].replace(/^layout$/, 'layouts').replace(/^playlist$/, 'playlists') === view;
+    if (sameView) history.replaceState(null, '', '#' + r); else history.pushState(null, '', '#' + r);
+  }
+  updateCrumb();
+}
+function applyRoute(h) {
+  h = (h || '').replace(/^#/, '');
+  if (!h) return false;
+  if (h.indexOf('layout-') === 0) { editId = h.slice(7); selId = null; view = 'layouts'; showKeep('layouts'); return true; }
+  if (h.indexOf('playlist-') === 0) { curPl = h.slice(9); showKeep('playlists'); return true; }
+  if (VIEW_LABEL[h]) { show(h); return true; }
+  return false;
+}
+function showKeep(v) {   // like show(), but keeps the item chosen by the route
+  const keepEdit = editId;
+  show(v);
+  if (v === 'layouts' && keepEdit && editId !== keepEdit) { editId = keepEdit; renderView(); }
+}
+addEventListener('popstate', () => { if (location.hash.slice(1) !== currentRoute()) applyRoute(location.hash); });
+function updateCrumb() {
+  const c = $('#crumb'); c.innerHTML = '';
+  const parts = [VIEW_LABEL[view]];
+  if (view === 'layouts' && editId && curL()) parts.push(curL().name);
+  if (view === 'playlists' && curPl) { const p = D.playlists.find(x => x.id === curPl); if (p) parts.push(p.name); }
+  if (view === 'content' && curFolder !== 'all') { const f = D.folders.find(x => x.id === curFolder); parts.push(curFolder === 'unfiled' ? 'Not in a folder' : f ? f.name : ''); }
+  parts.filter(Boolean).forEach((t, i, a) => { if (i) c.append(document.createTextNode(' › ')); c.append(i === a.length - 1 ? el('b', null, t) : document.createTextNode(t)); });
+  if (curSite !== 'all' && view !== 'users' && view !== 'layouts') c.append(document.createTextNode('  ·  ' + siteName(curSite)));
+}
+function setSite(v) { curSite = v; store('signage.site', v); if ($('#siteSel').querySelector('option[value="' + v + '"]')) $('#siteSel').value = v; }
+function flashEl(selector) {
+  setTimeout(() => {
+    const e = document.querySelector(selector); if (!e) return;
+    if (e.tagName === 'DETAILS') e.open = true;
+    e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
+    setTimeout(() => e.classList.remove('flash'), 2500);
+  }, 80);
+}
+function openPlaylist(id) {
+  const p = D.playlists.find(x => x.id === id); if (!p) return toast('That playlist no longer exists');
+  if (!inSite(p)) setSite('all');
+  curPl = id; store('signage.playlist', id); show('playlists');
+}
+
+/* ---- global search ---- */
+function searchItems() {
+  const out = [];
+  D.screens.forEach(x => out.push({ g: 'Screens', ic: '📺', t: x.name || 'Screen', sub: [siteName(x.site_id), x.location, isOnline(x) ? 'Online' : 'Offline'].filter(Boolean).join(' · '),
+    q: [x.name, x.location, siteName(x.site_id), x.pair_code].join(' '),
+    go: () => { if (curSite !== 'all' && curSite !== x.site_id) setSite('all'); show('screens'); flashEl('.scr[data-id="' + x.id + '"]'); } }));
+  if (isAdmin) D.layouts.forEach(L => out.push({ g: 'Layouts', ic: '▦', t: L.name, sub: L.zones.length + ' zones · on ' + D.screens.filter(x => x.layout_id === L.id).length + ' screens', q: L.name,
+    go: () => { show('layouts'); editId = L.id; selId = null; renderView(); } }));
+  D.playlists.forEach(p => out.push({ g: 'Playlists', ic: p.kind === 'ticker' ? '📝' : '🎞', t: p.name, sub: siteName(p.site_id) + ' · ' + (p.items || []).length + ' items', q: p.name, go: () => openPlaylist(p.id) }));
+  D.content.forEach(c => out.push({ g: 'Content', ic: c.kind === 'video' ? '▶' : c.kind === 'ticker' ? '📝' : '🖼', t: c.name, sub: c.kind + ' · ' + siteName(c.site_id) + (c.kind === 'ticker' && c.body ? ' · ' + c.body.slice(0, 40) : ''),
+    q: [c.name, c.body, c.source].join(' '),
+    go: () => { if (!inSite(c)) setSite('all'); curFolder = 'all'; kindFilter = 'all'; cSearch = ''; $('#cSearch').value = ''; show('content'); flashEl('.ccard[data-id="' + c.id + '"]'); } }));
+  D.news.forEach(n => out.push({ g: 'News', ic: '📰', t: n.headline, sub: (n.department ? n.department + ' · ' : '') + fmtDate(n.published_on), q: [n.headline, n.department].join(' '),
+    go: () => { if (!newsVisible(n)) setSite('all'); show('news'); flashEl('.nrow[data-id="' + n.id + '"]'); } }));
+  if (isAdmin) {
+    D.sites.forEach(x => out.push({ g: 'Sites', ic: '🏢', t: x.name, sub: [x.address, x.country && COUNTRIES[x.country] ? COUNTRIES[x.country][0] : ''].filter(Boolean).join(' · ') || 'Site',
+      q: [x.name, x.address].join(' '), go: () => { show('screens'); $('#sitesBox').open = true; flashEl('#siteList [data-id="' + x.id + '"]'); } }));
+    D.profiles.forEach(u => out.push({ g: 'Users', ic: '👤', t: u.email || 'User', sub: u.role === 'admin' ? 'Admin' : 'Content manager', q: u.email || '',
+      go: () => { show('users'); flashEl('.urow[data-id="' + u.id + '"]'); } }));
+  }
+  return out;
+}
+const GROUP_ORDER = ['Screens', 'Layouts', 'Playlists', 'Content', 'News', 'Sites', 'Users'];
+let gHits = [], gSel = 0;
+function runSearch() {
+  const q = $('#gq').value.trim().toLowerCase(), box = $('#gres');
+  if (!q) { closeSearch(); return; }
+  const words = q.split(/\s+/);
+  const hits = searchItems().filter(it => { const hay = (it.t + ' ' + it.sub + ' ' + it.q).toLowerCase(); return words.every(w => hay.indexOf(w) >= 0); })
+    .map(it => Object.assign(it, { score: it.t.toLowerCase().indexOf(q) === 0 ? 0 : it.t.toLowerCase().indexOf(q) >= 0 ? 1 : 2 }));
+  gHits = []; box.innerHTML = '';
+  GROUP_ORDER.forEach(g => {
+    const list = hits.filter(h => h.g === g).sort((a, b) => a.score - b.score || a.t.localeCompare(b.t)).slice(0, 5);
+    if (!list.length) return;
+    box.append(el('h4', null, g));
+    list.forEach(h => {
+      const k = gHits.length; gHits.push(h);
+      const b = el('button'); b.type = 'button';
+      const t = el('div', 't'); t.append(el('div', null, h.t), el('small', null, h.sub));
+      b.append(el('span', 'ic', h.ic), t);
+      b.onmouseenter = () => { gSel = k; markSel(); };
+      b.onclick = () => pick(k);
+      box.append(b);
+    });
+  });
+  if (!gHits.length) box.append(el('div', 'none', 'Nothing matches "' + $('#gq').value.trim() + '"'));
+  gSel = 0; markSel(); box.hidden = false;
+}
+function markSel() { [...$('#gres').querySelectorAll('button')].forEach((b, i) => b.classList.toggle('on', i === gSel)); const on = $('#gres').querySelector('button.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+function pick(k) { const h = gHits[k]; if (!h) return; $('#gq').value = ''; closeSearch(); $('#gq').blur(); h.go(); }
+function closeSearch() { const b = $('#gres'); if (b) { b.hidden = true; b.innerHTML = ''; } gHits = []; }
+$('#gq').addEventListener('input', runSearch);
+$('#gq').addEventListener('focus', () => { if ($('#gq').value.trim()) runSearch(); });
+$('#gq').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (gHits.length) { gSel = (gSel + 1) % gHits.length; markSel(); } }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (gHits.length) { gSel = (gSel - 1 + gHits.length) % gHits.length; markSel(); } }
+  else if (e.key === 'Enter') { e.preventDefault(); pick(gSel); }
+  else if (e.key === 'Escape') { $('#gq').value = ''; closeSearch(); $('#gq').blur(); }
+});
+document.addEventListener('mousedown', e => { if (!e.target.closest('.gsearch')) closeSearch(); });
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
+  if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#gq').focus(); $('#gq').select(); }
+  else if (e.key === '/' && !typing && player.hidden) { e.preventDefault(); $('#gq').focus(); }
+});
+if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $('#gkbd').textContent = '⌘ K';
+
+/* ---- page header buttons ---- */
+$('#pairNow').onclick = () => { $('#pairBox').open = true; flashEl('#pairBox'); setTimeout(() => $('#pCode').focus(), 350); };
+$('#addUserNow').onclick = () => { $('#addUserBox').open = true; flashEl('#addUserBox'); setTimeout(() => $('#uEmail').focus(), 350); };
+$('#newLayoutNow').onclick = () => flashEl('#tpls');
+$('#newPostNow').onclick = () => { resetNewsForm(); renderNewsList(); flashEl('#newsForm'); setTimeout(() => $('#nfHead').focus(), 350); };
 
 /* ================= playlists → zone items (for previews; the player does the same in the database) ================= */
 function playlistItems(pl) {
@@ -656,8 +828,8 @@ function openEditor() {
   $('#lName').value = L.name; $('#lBg').value = L.bg;
   fitStage(); renderStage(); renderInspector();
 }
-$('#backLayouts').onclick = () => { editId = null; selId = null; renderLayouts(); };
-$('#lName').oninput = e => { curL().name = e.target.value; saveLayout(); };
+$('#backLayouts').onclick = () => { editId = null; selId = null; renderLayouts(); syncRoute(); };
+$('#lName').oninput = e => { curL().name = e.target.value; saveLayout(); updateCrumb(); };
 $('#lBg').oninput = e => { curL().bg = e.target.value; saveLayout(); renderStage(); };
 $('#dupLayout').onclick = () => duplicateLayout(curL());
 $('#playBtn').onclick = () => { const L = curL(); playZones(L.bg, L.zones.map(z => resolveZone(z))); };
@@ -924,7 +1096,7 @@ function renderContent() {
     b.append(el('span', null, key === 'all' ? '🗂' : key === 'unfiled' ? '📄' : '📁'), el('span', 'n', label));
     if (extra) b.append(extra);
     b.append(el('small', null, String(count)));
-    b.onclick = () => { curFolder = key; store('signage.folder', key); renderContent(); };
+    b.onclick = () => { curFolder = key; store('signage.folder', key); renderContent(); updateCrumb(); };
     fl.append(b);
   };
   row('all', 'All content', items.length);
@@ -982,7 +1154,7 @@ function thumb(c, cls) {
   return t;
 }
 function contentCard(c) {
-  const card = el('div', 'ccard'); const editable = canEdit(c);
+  const card = el('div', 'ccard'); card.dataset.id = c.id; const editable = canEdit(c);
   card.append(thumb(c));
   const bd = el('div', 'bd');
   const nm = el('input', 'nm'); nm.value = c.name; nm.disabled = !editable;
@@ -1087,7 +1259,7 @@ function renderPlaylists() {
   list.forEach(p => {
     const b = el('button', 'item-row' + (p.id === curPl ? ' on' : ''));
     b.append(el('span', null, p.kind === 'ticker' ? '📝' : '🎞'), el('span', 'n', p.name), siteBadge(p.site_id), el('small', null, String((p.items || []).length)));
-    b.onclick = () => { curPl = p.id; store('signage.playlist', p.id); renderPlaylists(); };
+    b.onclick = () => { curPl = p.id; store('signage.playlist', p.id); renderPlaylists(); syncRoute(); };
     pl.append(b);
   });
   renderPlEditor();
@@ -1293,7 +1465,7 @@ function renderNewsList() {
   if (!items.length) { list.append(el('div', 'empty', 'No news yet. Post the first one above.')); return; }
   list.append(el('h3', null, 'Posts (' + items.length + ') · newest first'));
   items.forEach(n => {
-    const r = el('div', 'nrow' + (nfEdit === n.id ? ' editing' : ''));
+    const r = el('div', 'nrow' + (nfEdit === n.id ? ' editing' : '')); r.dataset.id = n.id;
     const th = el('div', 'th', n.image_url ? '' : 'No image'); if (n.image_url) th.style.backgroundImage = 'url("' + encodeURI(n.image_url) + '")';
     const mid = el('div');
     const mt = el('div', 'mt'); if (n.department) mt.append(el('b', null, n.department + ': ')); mt.append(document.createTextNode(fmtDate(n.published_on)));
@@ -1346,7 +1518,7 @@ function renderScreens() {
     const sl = $('#siteList'); sl.innerHTML = '';
     if (!D.sites.length) sl.append(el('div', 'muted', 'No sites yet. Add your offices below.'));
     D.sites.forEach(x => {
-      const r = el('div', 'grid5');
+      const r = el('div', 'grid5'); r.dataset.id = x.id;
       const n = el('input'); n.value = x.name; n.onchange = async () => { if (n.value.trim() && await upd8('sites', x.id, { name: n.value.trim() }, 'Site renamed')) { x.name = n.value.trim(); renderSiteSel(); renderScreens(); } };
       const a = el('input'); a.value = x.address || ''; a.placeholder = 'Address'; a.onchange = async () => { if (await upd8('sites', x.id, { address: a.value }, 'Address saved')) x.address = a.value; };
       const d = el('button', 'danger', 'Delete');
@@ -1389,7 +1561,7 @@ function renderScreens() {
   });
 }
 function screenCard(s) {
-  const card = el('div', 'scr');
+  const card = el('div', 'scr'); card.dataset.id = s.id;
   const top = el('div', 'top');
   const ni = el('input'); ni.value = s.name || ''; ni.placeholder = 'Screen name';
   ni.onchange = async () => { if (await upd8('screens', s.id, { name: ni.value }, 'Renamed')) s.name = ni.value; };
@@ -1409,7 +1581,9 @@ function screenCard(s) {
   fLoc.append(el('label', null, 'Where in the office'), li);
   const fLay = el('div'); const ls = el('select'); fillSelect(ls, layoutOpts(), s.layout_id || '');
   ls.onchange = async () => { if (await upd8('screens', s.id, { layout_id: ls.value || null }, 'Layout sent to ' + (ni.value || 'screen'))) { s.layout_id = ls.value || null; renderScreens(); } };
-  fLay.append(el('label', null, 'Layout'), ls);
+  const lr = el('div', 'lblrow'); lr.append(el('label', null, 'Layout'));
+  if (isAdmin && s.layout_id) { const go = el('button', 'linkbtn', 'Edit layout ↗'); go.type = 'button'; go.onclick = () => { editId = s.layout_id; selId = null; show('layouts'); }; lr.append(go); }
+  fLay.append(lr, ls);
   card.append(top, fSite, fLoc, fLay);
 
   // one playlist per zone
@@ -1420,7 +1594,9 @@ function screenCard(s) {
     pz.forEach(z => {
       const d = el('div');
       if (z.type === 'ticker' && z.feed === 'news') {
-        d.append(el('label', null, '📰 ' + z.name + ' zone'), el('div', 'muted', 'News feed: newest ' + (z.newsCount || 5) + ' posts for this site'));
+        const nr = el('div', 'lblrow'); nr.append(el('label', null, '📰 ' + z.name + ' zone'));
+        const goN = el('button', 'linkbtn', 'News ↗'); goN.type = 'button'; goN.onclick = () => show('news'); nr.append(goN);
+        d.append(nr, el('div', 'muted', 'News feed: newest ' + (z.newsCount || 5) + ' posts for this site'));
         zw.append(d); return;
       }
       const def = D.playlists.find(p => p.id === z.playlist_id);
@@ -1431,7 +1607,11 @@ function screenCard(s) {
         const zp = Object.assign({}, s.zone_playlists || {}); if (v) zp[z.id] = v; else delete zp[z.id];
         if (await upd8('screens', s.id, { zone_playlists: zp }, 'Playlist set for ' + z.name)) s.zone_playlists = zp;
       });
-      d.append(el('label', null, (z.type === 'ticker' ? '📝 ' : '🎞 ') + z.name + ' zone'), zs); zw.append(d);
+      const zr = el('div', 'lblrow'); zr.append(el('label', null, (z.type === 'ticker' ? '📝 ' : '🎞 ') + z.name + ' zone'));
+      const openPl = el('button', 'linkbtn', 'Open ↗'); openPl.type = 'button'; openPl.title = 'Open this playlist';
+      openPl.onclick = () => { const id = zs.value || z.playlist_id; if (!id) return toast('No playlist chosen for this zone'); openPlaylist(id); };
+      zr.append(openPl);
+      d.append(zr, zs); zw.append(d);
     });
     const pv = el('button', 'sm', '▶ Preview this screen'); pv.onclick = () => playZones(L.bg, L.zones.map(z => resolveZone(z, s.zone_playlists, s.site_id || null)));
     const pd = el('div'); pd.style.display = 'flex'; pd.style.alignItems = 'flex-end'; pd.append(pv); zw.append(pd);
@@ -1535,7 +1715,7 @@ function renderUsers() {
   const us = $('#uSites'); us.replaceWith(Object.assign(siteChips(newUserSites, (id, on) => { newUserSites = on ? newUserSites.concat(id) : newUserSites.filter(x => x !== id); }), { id: 'uSites' }));
   const list = $('#uList'); list.innerHTML = '';
   D.profiles.forEach(p => {
-    const r = el('div', 'urow'); const self = p.id === me.id;
+    const r = el('div', 'urow'); r.dataset.id = p.id; const self = p.id === me.id;
     const a = el('div'); a.append(el('b', null, p.email || p.id), el('div', 'muted', self ? 'You' : 'Added ' + new Date(p.created_at).toLocaleDateString()));
     const pw = el('div', 'inline'); const pi = el('input'); pi.placeholder = 'New password'; pi.style.padding = '4px 8px';
     const pb = el('button', 'sm', 'Set'); pb.onclick = async () => { try { await adminCall({ action: 'password', user_id: p.id, password: pi.value }); pi.value = ''; toast('Password changed'); } catch (e) { toast(e.message); } };
@@ -1596,7 +1776,7 @@ async function start() {
   if (!isAdmin) mySites = mySites.filter(id => D.sites.some(s => s.id === id));
   $('#noSite').hidden = isAdmin || mySites.length > 0;
   renderSiteSel();
-  show(store('signage.view') || (isAdmin ? 'screens' : 'content'));
+  if (!applyRoute(location.hash)) show(store('signage.view') || (isAdmin ? 'screens' : 'content'));
   setStatus('');
 }
 (async function init() {
